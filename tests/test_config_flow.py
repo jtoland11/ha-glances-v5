@@ -16,7 +16,7 @@ from homeassistant.const import (
     CONF_USERNAME,
     CONF_VERIFY_SSL,
 )
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.glances_v5.const import DOMAIN
@@ -126,6 +126,37 @@ async def test_user_flow_duplicate(
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+async def test_user_flow_strips_host_whitespace(
+    hass, enable_custom_integrations, stub_client
+) -> None:
+    """A stray space around the host is trimmed, not stored verbatim."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "  glances.test ", CONF_PORT: 61208}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_HOST] == "glances.test"
+    assert result["title"] == "Glances 5.0.0 @ glances.test"
+    assert result["result"].unique_id == "glances.test:61208"
+    # The client is constructed with the cleaned host, too.
+    assert stub_client.init_kwargs["host"] == "glances.test"
+
+
+async def test_user_flow_empty_host_rejected(
+    hass, enable_custom_integrations, stub_client
+) -> None:
+    """A whitespace-only host fails schema validation instead of connecting."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    with pytest.raises(InvalidData):
+        await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: "   ", CONF_PORT: 61208}
+        )
 
 
 async def _setup_entry(hass, **extra_data) -> MockConfigEntry:

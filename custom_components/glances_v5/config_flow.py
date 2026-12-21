@@ -36,9 +36,23 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+
+def _clean_host(value: str) -> str:
+    """Strip surrounding whitespace from a hostname.
+
+    A stray leading/trailing space (easy to introduce by pasting into
+    the form) would otherwise surface as a confusing "cannot connect"
+    error, because the whitespace ends up in the URL authority.
+    """
+    host = value.strip()
+    if not host:
+        raise vol.Invalid("Host must not be empty")
+    return host
+
+
 DATA_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_HOST, default=DEFAULT_HOST): cv.string,
+        vol.Required(CONF_HOST, default=DEFAULT_HOST): vol.All(cv.string, _clean_host),
         vol.Optional(CONF_USERNAME): cv.string,
         vol.Optional(CONF_PASSWORD): cv.string,
         vol.Required(CONF_PORT, default=DEFAULT_PORT): cv.port,

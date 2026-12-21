@@ -107,7 +107,10 @@ class GlancesClient:
         httpx_client: httpx.AsyncClient | None = None,
     ) -> None:
         """Initialize the client."""
-        self.host = host
+        # Defensive: trim stray whitespace around the host (a config
+        # entry saved before the flow-level validation existed could
+        # contain e.g. " 192.0.2.5", which breaks URL resolution).
+        self.host = host.strip()
         self.port = port
         self.ssl = ssl
         self.verify_ssl = verify_ssl
@@ -116,7 +119,7 @@ class GlancesClient:
         self.timeout = timeout
 
         scheme = "https" if ssl else "http"
-        self._base_url = f"{scheme}://{host}:{port}"
+        self._base_url = f"{scheme}://{self.host}:{self.port}"
 
         self._injected_client = httpx_client
         self._client: httpx.AsyncClient | None = httpx_client

@@ -202,3 +202,25 @@ async def test_close_keeps_injected_client() -> None:
     await client.close()
     # Still functional after close (injected client is owned by the caller).
     assert await client.get_all() == ALL_BODY
+
+
+async def test_host_whitespace_trimmed() -> None:
+    """Stray whitespace around the host is trimmed (URL-safety guard)."""
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return v5_handler(request)
+
+    async with GlancesClient(
+        "  glances.test  ",
+        61208,
+        httpx_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    ) as client:
+        assert client.host == "glances.test"
+        assert client.description == "glances.test:61208"
+        assert await client.detect_version() == 5
+        # The request URL uses the trimmed host (no whitespace in the
+        # authority, which would otherwise fail DNS resolution).
+        assert requests[-1].url.host == "glances.test"
+        assert requests[-1].url.port == 61208
