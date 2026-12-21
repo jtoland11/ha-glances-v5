@@ -1,0 +1,93 @@
+# Glances v5 — Home Assistant custom integration
+
+Home Assistant custom integration for monitoring
+[Glances](https://github.com/nicolargo/glances) servers, with first-class
+support for **Glances v5** (the rewrite that moved the REST API to
+`/api/5`), while still supporting **Glances v4** servers via automatic
+version detection.
+
+> **Why this exists:** Home Assistant's built-in `glances` integration
+> depends on the `glances-api` PyPI package, which only speaks API v3/v4 and
+> cannot parse Glances 5 payloads (new API root, collection-plugin envelopes,
+> renamed fields). This integration vendors a small [httpx](https://www.python-httpx.org/)
+> client and normalizes both v4 and v5 payloads into the same internal shape,
+> so sensors work against either server version.
+
+## Features
+
+Sensors (parity with the core `glances` integration, mapped to v5 fields):
+
+- **Filesystem**: disk use / size / free / use-percent per mount point
+- **DiskIO**: read / write rate per disk
+- **Memory & swap**: percent used / used / free
+- **Load**: 1 / 5 / 15 minute averages
+- **Processes**: running / total / threads / sleeping
+- **CPU**: total usage percent
+- **Sensors**: temperature / fan speed / battery per sensor label
+- **Containers**: active count, total CPU/memory, plus per-container
+  CPU/memory/status (Podman and Docker, via the `containers` plugin)
+- **GPU**: utilization / memory / temperature / fan speed per GPU
+- **Network**: RX / TX rate per interface, link state and speed
+- **Uptime**: boot time as a timestamp sensor
+- **RAID**: status per device (Glances v4 servers only — the plugin was
+  removed in v5)
+
+The integration auto-detects whether the server speaks API v4 or v5 at
+setup time; the config entry title shows the detected Glances version.
+
+## Installation
+
+### Via HACS (recommended)
+
+1. HACS → ⋯ menu → **Custom repositories**
+2. Add `https://github.com/jtoland11/ha-glances-v5`, category **Integration**
+3. Find **Glances v5** in HACS and install it
+4. Restart Home Assistant
+
+### Manual
+
+Copy `custom_components/glances_v5/` into your Home Assistant
+`config/custom_components/` directory and restart Home Assistant.
+
+## Configuration
+
+1. Make sure the Glances web server is enabled (`glances -w` or
+   `GLANCES_OPT=-w` in Docker).
+2. In HA: **Settings → Devices & Services → Add Integration → "Glances v5"**.
+3. Enter the Glances host, port (default `61208`), and enable SSL /
+   SSL verification as appropriate for your server.
+4. If your Glances server is password-protected, enter the username and
+   password. Generate the password hash on the Glances host with
+   `glances --set-password`.
+
+### Notes
+
+- This integration uses its own domain (`glances_v5`) and **coexists** with
+  the built-in `glances` integration. Entity unique IDs differ from the core
+  integration's, so existing dashboards/automations that reference core
+  `glances` entities need to be re-pointed to the new entities.
+- Glances 5 servers bind to `127.0.0.1` by default; when running Glances in
+  Docker, make sure the web interface is reachable from your HA host
+  (the official `nicolargo/glances` image handles this).
+- Supported Glances versions: **v4.x and v5.x**. Glances v3 and older are
+  not supported.
+
+## Development
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install httpx pytest pytest-asyncio ruff
+
+# Unit tests (parser fixtures live in tests/fixtures/)
+pytest
+
+# Lint
+ruff check custom_components tests scripts
+
+# Validate against a live Glances server (also captures fixtures)
+python scripts/live_check.py --host localhost --port 61208
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
