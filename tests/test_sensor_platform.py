@@ -201,11 +201,12 @@ async def test_uptime_timestamp(hass, enable_custom_integrations, stub_client):
     assert abs((state_boot - boot).total_seconds()) < 10
 
 
-async def test_device_registry_entry(hass, enable_custom_integrations, stub_client):
+async def test_device_registry_entry(
+    hass, enable_custom_integrations, stub_client, get_entry_device
+):
     """One device per entry: name=host, manufacturer=Glances, model=hr_name."""
     entry = await _setup(hass, stub_client)
-    registry = dr.async_get(hass)
-    device = registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = get_entry_device(dr.async_get(hass), entry)
     assert device is not None
     assert device.name == "glances.test"
     assert device.manufacturer == "Glances"

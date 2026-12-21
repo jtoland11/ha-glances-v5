@@ -44,7 +44,9 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-async def test_live_smoke(hass, enable_custom_integrations, socket_enabled) -> None:
+async def test_live_smoke(
+    hass, enable_custom_integrations, socket_enabled, get_entry_device
+) -> None:
     """Set up against the live server and sanity-check the result."""
     # phcc restricts socket connections to 127.0.0.1; allow the smoke
     # target as well (plus both loopback stacks in case it is a name).
@@ -95,7 +97,7 @@ async def test_live_smoke(hass, enable_custom_integrations, socket_enabled) -> N
 
     # One device per entry, named after the host, with the model from
     # system.hr_name when the server reports one.
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = get_entry_device(dr.async_get(hass), entry)
     assert device is not None
     assert device.name == SMOKE_HOST
     assert device.manufacturer == "Glances"

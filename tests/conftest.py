@@ -12,6 +12,8 @@ from typing import Any
 
 import pytest
 
+from custom_components.glances_v5.const import DOMAIN
+
 REPO_ROOT = Path(__file__).parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -71,3 +73,23 @@ def fixture_stub_client(monkeypatch: pytest.MonkeyPatch) -> type[StubGlancesClie
         "custom_components.glances_v5.config_flow.GlancesClient", StubGlancesClient
     )
     return StubGlancesClient
+
+
+@pytest.fixture(name="get_entry_device")
+def fixture_get_entry_device():
+    """Return a helper that looks up an entry's device across HA versions.
+
+    HA >= 2026.10 scopes device identifiers per config entry and deprecated
+    ``async_get_device(identifiers=...)`` in favor of
+    ``async_get_device_by_identifier(identifier, config_entry_id)``.
+    """
+
+    def _get(device_registry, entry):
+        identifier = (DOMAIN, entry.entry_id)
+        if hasattr(device_registry, "async_get_device_by_identifier"):
+            return device_registry.async_get_device_by_identifier(
+                identifier, entry.entry_id
+            )
+        return device_registry.async_get_device(identifiers={identifier})
+
+    return _get
