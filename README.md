@@ -119,6 +119,23 @@ ruff format --check custom_components tests scripts
 python scripts/live_check.py --host localhost --port 61208
 ```
 
+## Release notes
+
+- **v0.1.6** — `/host` disk fallback for Glances servers whose container
+  reports only bind-mounted files (one small disk sensor set per unique
+  underlying filesystem — no container-side changes needed); reverted the
+  v0.1.5 disk I/O / network entity restore (the entity set stays small);
+  added brand icon assets.
+- **v0.1.4** — fixed "Config flow could not be loaded" on HA 2026.12+
+  (config-flow schema serialization); the host field trims stray
+  whitespace and reports a clear `invalid_host` error when empty.
+- **v0.1.3** — bind-mounted *file* noise (container driver libraries,
+  `/etc/hostname`, `os-release`, …) no longer creates duplicate
+  filesystem sensors.
+- **v0.1.2** — the host field trims surrounding whitespace.
+- **v0.1.1** — removed the disk I/O and network entities.
+- **v0.1.0** — initial release.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
