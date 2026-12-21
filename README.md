@@ -18,7 +18,6 @@ version detection.
 Sensors (parity with the core `glances` integration, mapped to v5 fields):
 
 - **Filesystem**: disk use / size / free / use-percent per mount point
-- **DiskIO**: read / write rate per disk
 - **Memory & swap**: percent used / used / free
 - **Load**: 1 / 5 / 15 minute averages
 - **Processes**: running / total / threads / sleeping
@@ -27,7 +26,6 @@ Sensors (parity with the core `glances` integration, mapped to v5 fields):
 - **Containers**: active count, total CPU/memory, plus per-container
   CPU/memory/status (Podman and Docker, via the `containers` plugin)
 - **GPU**: utilization / memory / temperature / fan speed per GPU
-- **Network**: RX / TX rate per interface, link state and speed
 - **Uptime**: boot time as a timestamp sensor
 - **RAID**: status per device (Glances v4 servers only — the plugin was
   removed in v5)
@@ -40,7 +38,11 @@ setup time; the config entry title shows the detected Glances version.
 > driver libraries, `/etc/hostname`, `os-release`, etc. — which Glances
 > reports as bogus "filesystems". This integration filters those
 > bind-mounted files out, so disk sensors are only created for real
-> mount points.
+> mount points. When a server reports *no* real mounts at all (its
+> container only sees injected files), the underlying host filesystem
+> is still exposed as a small **"/host"** disk sensor set (use / size /
+> free / use-percent) — one per distinct filesystem — so such servers
+> keep usable disk sensors without any extra container configuration.
 
 ## Installation
 

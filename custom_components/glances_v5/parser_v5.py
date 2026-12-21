@@ -30,7 +30,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from .mounts import is_filesystem_mount
+from .mounts import resolve_filesystems
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -86,13 +86,11 @@ def parse_data(payload: dict[str, Any]) -> dict[str, Any]:
 
     # --- filesystems
     # v5 keeps the v4 field names (mnt_point/size/used/free/percent) but
-    # wraps the list in a collection envelope.  Bind-mounted files
-    # (container noise) are skipped — see the mounts module.
+    # wraps the list in a collection envelope.  Bind-mounted files are
+    # dropped; a server reporting only files falls back to one "/host"
+    # entry per unique underlying filesystem — see the mounts module.
     fs: dict[str, Any] = {}
-    for disk in _items(payload, "fs"):
-        mnt_point = disk.get("mnt_point")
-        if not is_filesystem_mount(mnt_point):
-            continue
+    for mnt_point, disk in resolve_filesystems(_items(payload, "fs")).items():
         size = disk.get("size") or 0
         used = disk.get("used") or 0
         # Same fallback as glances-api: a missing/zero "free" is derived.

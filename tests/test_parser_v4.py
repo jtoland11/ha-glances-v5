@@ -63,6 +63,35 @@ def test_v4_fs_filters_bind_mounted_files() -> None:
     assert list(data["fs"]) == ["/ssl"]
 
 
+def test_v4_fs_file_only_server_falls_back_to_host() -> None:
+    """A server reporting only bind-mounted files exposes one /host entry."""
+    payload = {
+        "fs": [
+            {
+                "mnt_point": "/etc/hostname",
+                "device_name": "/dev/nvme0n1p2",
+                "size": 100 * 1024**3,
+                "used": 40 * 1024**3,
+                "free": 60 * 1024**3,
+                "percent": 40.0,
+            },
+            {
+                "mnt_point": "/usr/bin/nvidia-smi",
+                "device_name": "/dev/nvme0n1p2",
+                "size": 100 * 1024**3,
+                "used": 40 * 1024**3,
+                "free": 60 * 1024**3,
+                "percent": 40.0,
+            },
+        ]
+    }
+    data = parser_v4.parse_data(payload)
+    assert list(data["fs"]) == ["/host"]
+    assert data["fs"]["/host"]["disk_size"] == 100.0
+    assert data["fs"]["/host"]["disk_use"] == 40.0
+    assert data["fs"]["/host"]["disk_use_percent"] == 40.0
+
+
 def test_v4_diskio_divides_counters(v4_data: dict[str, Any]) -> None:
     """diskio: v4 counters are divided by time_since_update."""
     # nvme0n1: time_since_update=1 -> rates equal the counters.

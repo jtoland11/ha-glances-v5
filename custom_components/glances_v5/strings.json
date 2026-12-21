@@ -84,12 +84,6 @@
       "disk_used": {
         "name": "{sensor_label} disk used"
       },
-      "diskio_read": {
-        "name": "{sensor_label} disk read"
-      },
-      "diskio_write": {
-        "name": "{sensor_label} disk write"
-      },
       "fan_speed": {
         "name": "{sensor_label} fan speed"
       },
@@ -107,18 +101,6 @@
       },
       "memory_use": {
         "name": "Memory use"
-      },
-      "network_is_up": {
-        "name": "{sensor_label} link status"
-      },
-      "network_rx": {
-        "name": "{sensor_label} RX"
-      },
-      "network_speed": {
-        "name": "{sensor_label} link speed"
-      },
-      "network_tx": {
-        "name": "{sensor_label} TX"
       },
       "process_running": {
         "name": "Running"

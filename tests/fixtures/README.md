@@ -7,8 +7,9 @@ host network, Debian 13) via `scripts/live_check.py`:
   Trimmed for size/privacy: `processlist.data` and `programlist.data` are
   reduced to their first 3 items; everything else is verbatim.
   Note: its `fs` section contains only bind-mounted *files* (the capture
-  host runs Glances in a container), so the parser filters every entry
-  out — `test_v5_fixture` asserts `fs` is absent from the normalized data.
+  host runs Glances in a container), all from one underlying filesystem —
+  `test_v5_fixture` asserts the parser exposes exactly one `/host` entry
+  carrying those stats (the v0.1.6 host-filesystem fallback).
 - `v5_pluginslist.json` — raw `GET /api/5/pluginslist` response.
 
 v4 fixtures are **crafted** (not captured — no v4 server is available on

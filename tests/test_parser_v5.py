@@ -21,9 +21,16 @@ def test_v5_fixture() -> None:
 
     # fs: every mount point in this capture is a bind-mounted *file*
     # (the Glances server runs inside a container: NVIDIA driver files,
-    # /etc/hostname, os-release, the Glances config), so the parser
-    # filters them all out — see the mounts module.
-    assert "fs" not in data
+    # /etc/hostname, os-release, the Glances config) — all from the one
+    # underlying filesystem.  The parser drops the file noise and falls
+    # back to a single "/host" entry carrying those stats (v0.1.6).
+    assert list(data["fs"]) == ["/host"]
+    disk = payload["fs"]["data"][0]
+    normalized = data["fs"]["/host"]
+    assert normalized["disk_use"] == round(disk["used"] / 1024**3, 1)
+    assert normalized["disk_size"] == round(disk["size"] / 1024**3, 1)
+    assert normalized["disk_free"] == round(disk["free"] / 1024**3, 1)
+    assert normalized["disk_use_percent"] == disk["percent"]
 
     # diskio: v5 rates are already bytes/s — NOT divided by time_since_update.
     for disk in payload["diskio"]["data"]:
@@ -120,6 +127,39 @@ def test_v5_fs_filters_bind_mounted_files() -> None:
     assert list(data["fs"]) == ["/ssl"]
     assert data["fs"]["/ssl"]["disk_use_percent"] == 50.0
     assert data["fs"]["/ssl"]["disk_size"] == round(100 * 1024**3 / 1024**3, 1)
+
+
+def test_v5_fs_file_only_server_falls_back_to_host() -> None:
+    """A server reporting only bind-mounted files exposes one /host entry."""
+    payload = {
+        "fs": {
+            "_key": "mnt_point",
+            "data": [
+                {
+                    "mnt_point": "/etc/hostname",
+                    "device_name": "/dev/sda1",
+                    "size": 100 * 1024**3,
+                    "used": 25 * 1024**3,
+                    "free": 75 * 1024**3,
+                    "percent": 25.0,
+                },
+                {
+                    "mnt_point": "/etc/hosts",
+                    "device_name": "/dev/sda1",
+                    "size": 100 * 1024**3,
+                    "used": 25 * 1024**3,
+                    "free": 75 * 1024**3,
+                    "percent": 25.0,
+                },
+            ],
+        }
+    }
+    data = parser_v5.parse_data(payload)
+    assert list(data["fs"]) == ["/host"]
+    assert data["fs"]["/host"]["disk_size"] == 100.0
+    assert data["fs"]["/host"]["disk_use"] == 25.0
+    assert data["fs"]["/host"]["disk_free"] == 75.0
+    assert data["fs"]["/host"]["disk_use_percent"] == 25.0
 
 
 def test_v5_containers() -> None:
