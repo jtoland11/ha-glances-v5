@@ -1,0 +1,247 @@
+{
+  "cpu": {
+    "total": 10.6,
+    "user": 7.6,
+    "system": 2.1,
+    "idle": 88.8,
+    "nice": 0.0,
+    "iowait": 0.6,
+    "time_since_update": 1.0
+  },
+  "quicklook": {
+    "cpu": 10.6,
+    "cpu_log_core": 8,
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "time_since_update": 1.0
+  },
+  "mem": {
+    "total": 3976318976,
+    "available": 2878337024,
+    "percent": 27.6,
+    "used": 1097981952,
+    "free": 2878337024,
+    "active": 567971840,
+    "inactive": 1679704064,
+    "buffers": 149807104,
+    "cached": 1334816768,
+    "shared": 1499136,
+    "time_since_update": 1.0
+  },
+  "memswap": {
+    "total": 16106127360,
+    "percent": 33.3,
+    "used": 5368709120,
+    "free": 10737418240,
+    "sin": 0,
+    "sout": 0,
+    "time_since_update": 1.0
+  },
+  "load": {
+    "min1": 1.5,
+    "min5": 2.5,
+    "min15": 3.5,
+    "cpucore": 8,
+    "time_since_update": 1.0
+  },
+  "processcount": {
+    "running": 2,
+    "total": 250,
+    "thread": 1200,
+    "sleeping": 200,
+    "time_since_update": 1.0
+  },
+  "fs": [
+    {
+      "device_name": "/dev/sda8",
+      "fs_type": "ext4",
+      "mnt_point": "/ssl",
+      "size": 511320748032,
+      "used": 32910458880,
+      "free": 457917374464,
+      "percent": 6.7,
+      "key": "mnt_point"
+    },
+    {
+      "device_name": "/dev/sda8",
+      "fs_type": "ext4",
+      "mnt_point": "/media",
+      "size": 511320748032,
+      "used": 32910458880,
+      "free": 457917374464,
+      "percent": 6.7,
+      "key": "mnt_point"
+    }
+  ],
+  "diskio": [
+    {
+      "time_since_update": 1,
+      "disk_name": "nvme0n1",
+      "read_count": 12,
+      "write_count": 466,
+      "read_bytes": 184320,
+      "write_bytes": 23863296,
+      "key": "disk_name"
+    },
+    {
+      "time_since_update": 142.23511338233948,
+      "disk_name": "sda",
+      "read_count": 34,
+      "write_count": 254,
+      "read_bytes": 548864,
+      "write_bytes": 3691520,
+      "key": "disk_name"
+    }
+  ],
+  "network": [
+    {
+      "interface_name": "eth0",
+      "is_up": true,
+      "speed": 1048576000,
+      "bytes_recv": 163781155,
+      "bytes_sent": 1070106,
+      "bytes_recv_rate_per_sec": 6377770.0,
+      "bytes_sent_rate_per_sec": 41670.0,
+      "time_since_update": 25.680001497268677,
+      "key": "interface_name"
+    },
+    {
+      "interface_name": "lo",
+      "is_up": true,
+      "speed": 0,
+      "bytes_recv": 0,
+      "bytes_sent": 0,
+      "bytes_recv_rate_per_sec": 0.0,
+      "bytes_sent_rate_per_sec": 0.0,
+      "time_since_update": 25.680001497268677,
+      "key": "interface_name"
+    }
+  ],
+  "containers": [
+    {
+      "key": "name",
+      "name": "container1",
+      "id": "1234",
+      "status": "running",
+      "created": "2024-06-07T09:21:57.688106748Z",
+      "command": "./command",
+      "image": ["image1/latest"],
+      "io": {},
+      "memory": {},
+      "network": {},
+      "cpu": {"total": 0.37484029484029485},
+      "cpu_percent": 0.37484029484029485,
+      "memory_usage": null,
+      "uptime": "28 secs",
+      "engine": "docker"
+    },
+    {
+      "key": "name",
+      "name": "container2",
+      "id": "5678",
+      "status": "running",
+      "created": "2023-08-23T21:54:50.745112185Z",
+      "command": "./command",
+      "image": ["image2:latest"],
+      "io": {"cumulative_ior": 36413440, "cumulative_iow": 0},
+      "memory": {},
+      "network": {"cumulative_rx": 12012442, "cumulative_tx": 45791653},
+      "cpu": {"total": 0.0},
+      "cpu_percent": 0.0,
+      "memory_usage": null,
+      "uptime": "3 days",
+      "engine": "docker"
+    },
+    {
+      "key": "name",
+      "name": "container3",
+      "id": "9012",
+      "status": "exited",
+      "created": "2024-01-01T00:00:00.000000000Z",
+      "command": "./command",
+      "image": ["image3:latest"],
+      "io": {},
+      "memory": {},
+      "network": {},
+      "cpu": {"total": 0.0},
+      "cpu_percent": 0.0,
+      "memory_usage": null,
+      "uptime": null,
+      "engine": "docker"
+    }
+  ],
+  "sensors": [
+    {
+      "label": "cpu_thermal 1",
+      "value": 59,
+      "warning": null,
+      "critical": null,
+      "unit": "C",
+      "type": "temperature_core",
+      "key": "label"
+    },
+    {
+      "label": "System Fan #0",
+      "value": 1200,
+      "warning": null,
+      "critical": null,
+      "unit": "RPM",
+      "type": "fan_speed",
+      "key": "label"
+    },
+    {
+      "label": "Battery 0",
+      "value": 87,
+      "warning": 20,
+      "critical": 10,
+      "unit": "%",
+      "type": "battery",
+      "status": "High",
+      "key": "label"
+    }
+  ],
+  "gpu": [
+    {
+      "key": "gpu_id",
+      "gpu_id": 0,
+      "name": "NVIDIA GeForce RTX 4080",
+      "mem": 13.333489176233513,
+      "proc": 12,
+      "temperature": 38,
+      "fan_speed": 30
+    },
+    {
+      "key": "gpu_id",
+      "gpu_id": 1,
+      "name": "NVIDIA GeForce RTX 3080",
+      "mem": 8.41064453125,
+      "proc": 26,
+      "temperature": 51,
+      "fan_speed": 0
+    }
+  ],
+  "raid": {
+    "md0": {
+      "status": "active",
+      "used": 2,
+      "available": 0,
+      "type": "raid1",
+      "components": ["/dev/sda1", "/dev/sdb1"]
+    },
+    "md1": {
+      "status": "inactive",
+      "used": 0,
+      "available": 2,
+      "type": "raid1",
+      "components": ["/dev/sdc1", "/dev/sdd1"]
+    }
+  },
+  "uptime": "3 days, 10:25:20",
+  "system": {
+    "os_name": "Linux",
+    "hostname": "glances-test-v4",
+    "platform": "64bit",
+    "linux_distro": "Fedora Linux 35",
+    "os_version": "5.15.6-200.fc35.x86_64",
+    "hr_name": "Fedora Linux 35 64bit"
+  }
+}

@@ -247,8 +247,14 @@ class GlancesClient:
                 f"on {self.description}"
             )
         try:
-            return response.json()
+            data = response.json()
         except ValueError as err:
             raise GlancesApiNoDataAvailable(
                 f"Could not decode JSON from {path} on {self.description}"
             ) from err
+        if not isinstance(data, dict):
+            raise GlancesApiNoDataAvailable(
+                f"Expected a JSON object from {path} on {self.description}, "
+                f"got {type(data).__name__}"
+            )
+        return data
