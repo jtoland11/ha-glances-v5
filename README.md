@@ -18,7 +18,6 @@ version detection.
 Sensors (parity with the core `glances` integration, mapped to v5 fields):
 
 - **Filesystem**: disk use / size / free / use-percent per mount point
-- **DiskIO**: read / write rate per disk
 - **Memory & swap**: percent used / used / free
 - **Load**: 1 / 5 / 15 minute averages
 - **Processes**: running / total / threads / sleeping
@@ -27,7 +26,6 @@ Sensors (parity with the core `glances` integration, mapped to v5 fields):
 - **Containers**: active count, total CPU/memory, plus per-container
   CPU/memory/status (Podman and Docker, via the `containers` plugin)
 - **GPU**: utilization / memory / temperature / fan speed per GPU
-- **Network**: RX / TX rate per interface, link state and speed
 - **Uptime**: boot time as a timestamp sensor
 - **RAID**: status per device (Glances v4 servers only — the plugin was
   removed in v5)

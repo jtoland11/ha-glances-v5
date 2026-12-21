@@ -100,10 +100,11 @@ V5_PAYLOAD: dict[str, Any] = {
     "system": {"hr_name": "TestOS 1.0"},
 }
 
-# fs(4) + diskio(2) + mem(3) + memswap(3) + load(3) + processcount(4) +
-# cpu(1) + sensors(1) + docker(3) + containers(2x3) + gpu(4) + network(4)
-# + computed uptime(1)
-EXPECTED_ENTITY_COUNT = 39
+# fs(4) + mem(3) + memswap(3) + load(3) + processcount(4) + cpu(1) +
+# sensors(1) + docker(3) + containers(2x3) + gpu(4) + computed uptime(1).
+# Disk I/O and network data is still normalized by the parsers but is
+# deliberately not exposed as entities.
+EXPECTED_ENTITY_COUNT = 33
 
 
 async def _setup(hass, stub_client) -> MockConfigEntry:
@@ -163,12 +164,7 @@ async def test_entity_set_and_values(hass, enable_custom_integrations, stub_clie
     assert _state(hass, by_uid, f"{prefix}-/-disk_use_percent") == "50.0"
     assert _state(hass, by_uid, f"{prefix}-/-disk_use") == "50.0"
     assert _state(hass, by_uid, f"{prefix}-/-disk_free") == "50.0"
-    assert _state(hass, by_uid, f"{prefix}-sda-read") == "2.0"
-    assert _state(hass, by_uid, f"{prefix}-sda-write") == "4.0"
     assert _state(hass, by_uid, f"{prefix}-coretemp-temperature_core") == "55"
-    assert _state(hass, by_uid, f"{prefix}-eth0-rx") == "10.0"
-    assert _state(hass, by_uid, f"{prefix}-eth0-tx") == "2.0"
-    assert _state(hass, by_uid, f"{prefix}-eth0-speed") == "1.0"
     assert _state(hass, by_uid, f"{prefix}-TestGPU (GPU 0)-temperature") == "40"
     assert _state(hass, by_uid, f"{prefix}-TestGPU (GPU 0)-fan_speed") == "30"
 
@@ -183,9 +179,10 @@ async def test_entity_set_and_values(hass, enable_custom_integrations, stub_clie
     # cron has no memory data -> sensor unavailable.
     assert _state(hass, by_uid, f"{prefix}-cron-container_memory_use") == "unavailable"
 
-    # network is_up renders as a state (boolean -> "True"/"true").
-    is_up_state = _state(hass, by_uid, f"{prefix}-eth0-is_up")
-    assert is_up_state.lower() in ("true", "on")
+    # Disk I/O and network data is normalized but not exposed as entities.
+    assert not any(
+        "-sda-" in unique_id or "-eth0-" in unique_id for unique_id in by_uid
+    )
 
 
 async def test_uptime_timestamp(hass, enable_custom_integrations, stub_client):
