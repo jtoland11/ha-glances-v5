@@ -72,6 +72,16 @@ Copy `custom_components/glances_v5/` into your Home Assistant
 - Supported Glances versions: **v4.x and v5.x**. Glances v3 and older are
   not supported.
 
+## Updating
+
+This project is developed on a self-hosted Forgejo instance and mirrored
+to GitHub; HACS installs from the GitHub mirror. The update flow:
+
+1. Push changes to the Forgejo remote.
+2. The Forgejo push mirror syncs the GitHub mirror automatically.
+3. HACS then offers an update for "Glances v5" — install it and restart
+   Home Assistant.
+
 ## Development
 
 ```bash
