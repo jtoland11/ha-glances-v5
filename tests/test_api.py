@@ -5,7 +5,7 @@ import base64
 import httpx
 import pytest
 
-from glances_v5.api import (
+from custom_components.glances_v5.api import (
     GlancesApiAuthorizationError,
     GlancesApiConnectionError,
     GlancesApiNoDataAvailable,

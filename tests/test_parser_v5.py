@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from glances_v5 import parser_v5
+from custom_components.glances_v5 import parser_v5
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

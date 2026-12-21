@@ -40,6 +40,9 @@ class GlancesV5DataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Initialize the coordinator."""
         self.host: str = entry.data[CONF_HOST]
         self.client = client
+        #: System description ("hr_name") from the server, used as the
+        #: device model; updated on every successful poll.
+        self.hr_name: str | None = None
         super().__init__(
             hass,
             _LOGGER,
@@ -56,6 +59,13 @@ class GlancesV5DataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise ConfigEntryAuthFailed from err
         except GlancesApiError as err:
             raise UpdateFailed(str(err)) from err
+
+        # Remember the system description for the device registry (model).
+        system = payload.get("system")
+        if isinstance(system, dict) and isinstance(
+            hr_name := system.get("hr_name"), str
+        ):
+            self.hr_name = hr_name
 
         if self.client.api_version == API_V5:
             data = parse_v5_data(payload)

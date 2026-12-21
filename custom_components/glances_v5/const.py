@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from datetime import timedelta
 from typing import Final
 
@@ -23,3 +24,5 @@ DEFAULT_USERNAME: Final = "glances"
 # Default polling interval and request timeout, same as the core integration.
 DEFAULT_SCAN_INTERVAL: Final = timedelta(seconds=60)
 DEFAULT_TIMEOUT: Final = 30
+
+CPU_ICON: Final = f"mdi:cpu-{64 if sys.maxsize > 2**32 else 32}-bit"

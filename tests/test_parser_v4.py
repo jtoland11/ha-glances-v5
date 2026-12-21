@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from glances_v5 import parser_v4
+from custom_components.glances_v5 import parser_v4
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

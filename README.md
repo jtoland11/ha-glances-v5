@@ -76,13 +76,15 @@ Copy `custom_components/glances_v5/` into your Home Assistant
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install httpx pytest pytest-asyncio ruff
+pip install homeassistant pytest-homeassistant-custom-component ruff
 
-# Unit tests (parser fixtures live in tests/fixtures/)
+# Unit + integration tests (parsers, API client, config flow, sensor
+# platform; fixtures live in tests/fixtures/)
 pytest
 
 # Lint
 ruff check custom_components tests scripts
+ruff format --check custom_components tests scripts
 
 # Validate against a live Glances server (also captures fixtures)
 python scripts/live_check.py --host localhost --port 61208
