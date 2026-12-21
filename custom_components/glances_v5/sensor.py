@@ -14,6 +14,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
     REVOLUTIONS_PER_MINUTE,
+    UnitOfDataRate,
     UnitOfInformation,
     UnitOfTemperature,
 )
@@ -66,10 +67,25 @@ SENSOR_TYPES: dict[tuple[str, str], GlancesV5SensorEntityDescription] = {
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.MEASUREMENT,
     ),
-    # NOTE: disk I/O (read/write rates) and network (RX/TX, link speed,
-    # link status) entities are deliberately NOT exposed — the coordinator
-    # still normalizes that data (see parser_v4/parser_v5), so the entity
-    # descriptions can be restored here if ever needed.
+    # --- disk I/O (per disk)
+    ("diskio", "read"): GlancesV5SensorEntityDescription(
+        key="read",
+        type="diskio",
+        translation_key="diskio_read",
+        native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
+        suggested_unit_of_measurement=UnitOfDataRate.MEGABYTES_PER_SECOND,
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    ("diskio", "write"): GlancesV5SensorEntityDescription(
+        key="write",
+        type="diskio",
+        translation_key="diskio_write",
+        native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
+        suggested_unit_of_measurement=UnitOfDataRate.MEGABYTES_PER_SECOND,
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
     # --- memory
     ("mem", "memory_use_percent"): GlancesV5SensorEntityDescription(
         key="memory_use_percent",
@@ -303,6 +319,39 @@ SENSOR_TYPES: dict[tuple[str, str], GlancesV5SensorEntityDescription] = {
         translation_key="fan_speed",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
+    ),
+    # --- network (per interface; is_up/speed beyond core)
+    ("network", "rx"): GlancesV5SensorEntityDescription(
+        key="rx",
+        type="network",
+        translation_key="network_rx",
+        native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
+        suggested_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    ("network", "tx"): GlancesV5SensorEntityDescription(
+        key="tx",
+        type="network",
+        translation_key="network_tx",
+        native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
+        suggested_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    ("network", "is_up"): GlancesV5SensorEntityDescription(
+        key="is_up",
+        type="network",
+        translation_key="network_is_up",
+    ),
+    ("network", "speed"): GlancesV5SensorEntityDescription(
+        key="speed",
+        type="network",
+        translation_key="network_speed",
+        native_unit_of_measurement=UnitOfDataRate.GIGABITS_PER_SECOND,
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
     ),
 }
 
