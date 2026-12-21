@@ -8,6 +8,7 @@
     "error": {
       "cannot_connect": "Failed to connect",
       "invalid_auth": "Invalid authentication",
+      "invalid_host": "Host must not be empty",
       "unsupported_version": "No supported Glances API (v4 or v5) found on the host"
     },
     "step": {

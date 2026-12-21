@@ -16,7 +16,7 @@ from homeassistant.const import (
     CONF_USERNAME,
     CONF_VERIFY_SSL,
 )
-from homeassistant.data_entry_flow import FlowResultType, InvalidData
+from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.glances_v5.const import DOMAIN
@@ -149,14 +149,44 @@ async def test_user_flow_strips_host_whitespace(
 async def test_user_flow_empty_host_rejected(
     hass, enable_custom_integrations, stub_client
 ) -> None:
-    """A whitespace-only host fails schema validation instead of connecting."""
+    """A whitespace-only host re-shows the form with an error."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
-    with pytest.raises(InvalidData):
-        await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_HOST: "   ", CONF_PORT: 61208}
-        )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "   ", CONF_PORT: 61208}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+    assert result["errors"] == {"base": "invalid_host"}
+
+
+def test_flow_schema_is_frontend_serializable() -> None:
+    """The form schema must survive HA's schema serialization.
+
+    HA converts a config-flow form's ``data_schema`` to JSON before
+    serving it to the frontend (voluptuous-serialize on older cores,
+    probatio on newer ones).  Bare callables in the schema — e.g. a
+    custom validator inside ``vol.All`` — make that raise
+    ValueError, which surfaces as "Config flow could not be loaded:
+    500 Internal Server Error".  This mirrors what the config-entries
+    view does with every form result.
+    """
+    voluptuous_serialize = pytest.importorskip("voluptuous_serialize")
+
+    from homeassistant.helpers import config_validation as cv
+
+    from custom_components.glances_v5.config_flow import DATA_SCHEMA
+
+    serialized = voluptuous_serialize.convert(
+        DATA_SCHEMA, custom_serializer=cv.custom_serializer
+    )
+    assert {
+        "default": "localhost",
+        "name": "host",
+        "required": True,
+        "type": "string",
+    } in serialized
 
 
 async def _setup_entry(hass, **extra_data) -> MockConfigEntry:

@@ -37,22 +37,23 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
-def _clean_host(value: str) -> str:
-    """Strip surrounding whitespace from a hostname.
+def _strip_host(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Return a copy of ``user_input`` with the host trimmed.
 
     A stray leading/trailing space (easy to introduce by pasting into
     the form) would otherwise surface as a confusing "cannot connect"
-    error, because the whitespace ends up in the URL authority.
+    error, because the whitespace ends up in the URL authority.  The
+    trimming happens here rather than in the schema: HA serializes the
+    form's schema to serve it to the frontend, and bare callables in
+    ``vol.All`` break that serialization (ValueError -> "Config flow
+    could not be loaded: 500").
     """
-    host = value.strip()
-    if not host:
-        raise vol.Invalid("Host must not be empty")
-    return host
+    return {**user_input, CONF_HOST: user_input[CONF_HOST].strip()}
 
 
 DATA_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_HOST, default=DEFAULT_HOST): vol.All(cv.string, _clean_host),
+        vol.Required(CONF_HOST, default=DEFAULT_HOST): cv.string,
         vol.Optional(CONF_USERNAME): cv.string,
         vol.Optional(CONF_PASSWORD): cv.string,
         vol.Required(CONF_PORT, default=DEFAULT_PORT): cv.port,
@@ -73,19 +74,26 @@ class GlancesV5ConfigFlow(ConfigFlow, domain=DOMAIN):
         """Handle the initial step."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            await self.async_set_unique_id(
-                f"{user_input[CONF_HOST]}:{user_input[CONF_PORT]}"
-            )
-            self._abort_if_unique_id_configured()
-            self._async_abort_entries_match(
-                {CONF_HOST: user_input[CONF_HOST], CONF_PORT: user_input[CONF_PORT]}
-            )
-            errors, glances_version = await self._async_validate_input(user_input)
-            if not errors:
-                return self.async_create_entry(
-                    title=self._entry_title(user_input[CONF_HOST], glances_version),
-                    data=user_input,
+            user_input = _strip_host(user_input)
+            if not user_input[CONF_HOST]:
+                errors = {"base": "invalid_host"}
+            else:
+                await self.async_set_unique_id(
+                    f"{user_input[CONF_HOST]}:{user_input[CONF_PORT]}"
                 )
+                self._abort_if_unique_id_configured()
+                self._async_abort_entries_match(
+                    {
+                        CONF_HOST: user_input[CONF_HOST],
+                        CONF_PORT: user_input[CONF_PORT],
+                    }
+                )
+                errors, glances_version = await self._async_validate_input(user_input)
+                if not errors:
+                    return self.async_create_entry(
+                        title=self._entry_title(user_input[CONF_HOST], glances_version),
+                        data=user_input,
+                    )
 
         return self.async_show_form(
             step_id="user", data_schema=DATA_SCHEMA, errors=errors
@@ -127,22 +135,29 @@ class GlancesV5ConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         entry = self._get_reconfigure_entry()
         if user_input is not None:
+            user_input = _strip_host(user_input)
             # An empty password field keeps the stored password.
             if not user_input.get(CONF_PASSWORD):
                 user_input.pop(CONF_PASSWORD, None)
-            self._async_abort_entries_match(
-                {CONF_HOST: user_input[CONF_HOST], CONF_PORT: user_input[CONF_PORT]}
-            )
-            errors, glances_version = await self._async_validate_input(
-                {**entry.data, **user_input}
-            )
-            if not errors:
-                return self.async_update_reload_and_abort(
-                    entry,
-                    data_updates=user_input,
-                    title=self._entry_title(user_input[CONF_HOST], glances_version),
-                    unique_id=f"{user_input[CONF_HOST]}:{user_input[CONF_PORT]}",
+            if not user_input[CONF_HOST]:
+                errors = {"base": "invalid_host"}
+            else:
+                self._async_abort_entries_match(
+                    {
+                        CONF_HOST: user_input[CONF_HOST],
+                        CONF_PORT: user_input[CONF_PORT],
+                    }
                 )
+                errors, glances_version = await self._async_validate_input(
+                    {**entry.data, **user_input}
+                )
+                if not errors:
+                    return self.async_update_reload_and_abort(
+                        entry,
+                        data_updates=user_input,
+                        title=self._entry_title(user_input[CONF_HOST], glances_version),
+                        unique_id=f"{user_input[CONF_HOST]}:{user_input[CONF_PORT]}",
+                    )
 
         suggested_values = {
             key: value
