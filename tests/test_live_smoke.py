@@ -90,10 +90,14 @@ async def test_live_smoke(
     assert uptime_state is not None
     assert "T" in uptime_state
 
-    # At least one filesystem sensor exists on a real host.
-    assert any("-disk_use_percent" in entity.unique_id for entity in entities), (
-        "no filesystem sensors found"
-    )
+    # Filesystem sensors exist whenever the server reports at least one
+    # real mount point.  A containerized Glances that only sees
+    # bind-mounted files may legitimately report none — the parser
+    # filters that noise out (see the mounts module).
+    if coordinator.data.get("fs"):
+        assert any("-disk_use_percent" in entity.unique_id for entity in entities), (
+            "no filesystem sensors found despite fs data"
+        )
 
     # One device per entry, named after the host, with the model from
     # system.hr_name when the server reports one.

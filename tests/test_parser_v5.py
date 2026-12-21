@@ -19,16 +19,11 @@ def test_v5_fixture() -> None:
     payload = load_fixture("v5_all.json")
     data = parser_v5.parse_data(payload)
 
-    # fs: envelope unwrapped, GiB rounding, per mount point.
-    fs_items = payload["fs"]["data"]
-    assert len(data["fs"]) == len(fs_items)
-    for disk in fs_items:
-        normalized = data["fs"][disk["mnt_point"]]
-        assert normalized["disk_use"] == round(disk["used"] / 1024**3, 1)
-        assert normalized["disk_size"] == round(disk["size"] / 1024**3, 1)
-        free = disk["free"] or (disk["size"] - disk["used"])
-        assert normalized["disk_free"] == round(free / 1024**3, 1)
-        assert normalized["disk_use_percent"] == disk["percent"]
+    # fs: every mount point in this capture is a bind-mounted *file*
+    # (the Glances server runs inside a container: NVIDIA driver files,
+    # /etc/hostname, os-release, the Glances config), so the parser
+    # filters them all out — see the mounts module.
+    assert "fs" not in data
 
     # diskio: v5 rates are already bytes/s — NOT divided by time_since_update.
     for disk in payload["diskio"]["data"]:
@@ -90,6 +85,41 @@ def test_v5_fixture() -> None:
     assert "docker" not in data
     assert "containers" not in data
     assert "raid" not in data
+
+
+def test_v5_fs_filters_bind_mounted_files() -> None:
+    """Only real directory mounts survive; bind-mounted files are dropped."""
+    payload = {
+        "fs": {
+            "_key": "mnt_point",
+            "data": [
+                {
+                    "mnt_point": "/ssl",
+                    "size": 100 * 1024**3,
+                    "used": 50 * 1024**3,
+                    "free": 50 * 1024**3,
+                    "percent": 50.0,
+                },
+                {"mnt_point": "/etc/hostname", "size": 1, "used": 1, "percent": 1.0},
+                {
+                    "mnt_point": "/usr/lib/os-release",
+                    "size": 1,
+                    "used": 1,
+                    "percent": 1.0,
+                },
+                {
+                    "mnt_point": "/usr/bin/nvidia-smi",
+                    "size": 1,
+                    "used": 1,
+                    "percent": 1.0,
+                },
+            ],
+        }
+    }
+    data = parser_v5.parse_data(payload)
+    assert list(data["fs"]) == ["/ssl"]
+    assert data["fs"]["/ssl"]["disk_use_percent"] == 50.0
+    assert data["fs"]["/ssl"]["disk_size"] == round(100 * 1024**3 / 1024**3, 1)
 
 
 def test_v5_containers() -> None:

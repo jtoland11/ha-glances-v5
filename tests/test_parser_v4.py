@@ -39,6 +39,30 @@ def test_v4_fs(v4_data: dict[str, Any]) -> None:
     assert v4_data["fs"]["/media"]["disk_use_percent"] == 6.7
 
 
+def test_v4_fs_filters_bind_mounted_files() -> None:
+    """Only real directory mounts survive; bind-mounted files are dropped."""
+    payload = {
+        "fs": [
+            {"mnt_point": "/ssl", "size": 100, "used": 50, "percent": 50.0},
+            {"mnt_point": "/etc/hostname", "size": 100, "used": 50, "percent": 50.0},
+            {
+                "mnt_point": "/usr/lib/os-release",
+                "size": 100,
+                "used": 50,
+                "percent": 50.0,
+            },
+            {
+                "mnt_point": "/usr/bin/nvidia-smi",
+                "size": 100,
+                "used": 50,
+                "percent": 50.0,
+            },
+        ]
+    }
+    data = parser_v4.parse_data(payload)
+    assert list(data["fs"]) == ["/ssl"]
+
+
 def test_v4_diskio_divides_counters(v4_data: dict[str, Any]) -> None:
     """diskio: v4 counters are divided by time_since_update."""
     # nvme0n1: time_since_update=1 -> rates equal the counters.

@@ -34,6 +34,8 @@ import logging
 import re
 from typing import Any
 
+from .mounts import is_filesystem_mount
+
 _LOGGER = logging.getLogger(__name__)
 
 GIBIBYTE = 1024**3
@@ -136,11 +138,12 @@ def parse_data(payload: dict[str, Any]) -> dict[str, Any]:
     data: dict[str, Any] = {}
 
     # --- filesystems
-    # Bare list on v4; same field names as v5.
+    # Bare list on v4; same field names as v5.  Bind-mounted files
+    # (container noise) are skipped — see the mounts module.
     fs: dict[str, Any] = {}
     for disk in _as_list(payload.get("fs")):
         mnt_point = disk.get("mnt_point")
-        if not mnt_point:
+        if not is_filesystem_mount(mnt_point):
             continue
         size = disk.get("size") or 0
         used = disk.get("used") or 0

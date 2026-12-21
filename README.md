@@ -33,6 +33,13 @@ Sensors (parity with the core `glances` integration, mapped to v5 fields):
 The integration auto-detects whether the server speaks API v4 or v5 at
 setup time; the config entry title shows the detected Glances version.
 
+> **Note:** Glances servers running inside containers (the standard
+> `nicolargo/glances` deployment) bind-mount individual *files* — NVIDIA
+> driver libraries, `/etc/hostname`, `os-release`, etc. — which Glances
+> reports as bogus "filesystems". This integration filters those
+> bind-mounted files out, so disk sensors are only created for real
+> mount points.
+
 ## Installation
 
 ### Via HACS (recommended)
