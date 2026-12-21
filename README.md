@@ -74,13 +74,23 @@ Copy `custom_components/glances_v5/` into your Home Assistant
 
 ## Updating
 
-This project is developed on a self-hosted Forgejo instance and mirrored
-to GitHub; HACS installs from the GitHub mirror. The update flow:
+The project lives on two remotes: a self-hosted **Forgejo** instance
+(primary) and a **GitHub** mirror that HACS installs from. Push to both
+with the helper script (or plain `git push` to each remote):
 
-1. Push changes to the Forgejo remote.
-2. The Forgejo push mirror syncs the GitHub mirror automatically.
-3. HACS then offers an update for "Glances v5" — install it and restart
-   Home Assistant.
+```bash
+scripts/push_all.sh main        # push a branch to both remotes
+scripts/push_all.sh --tags      # push branch + tags to both remotes
+```
+
+HACS then offers an update for "Glances v5" — install it and restart
+Home Assistant.
+
+> Optional: instead of pushing to both remotes, enable a push mirror in
+> the Forgejo repo settings (Settings → Mirrors → Add Push Mirror, pointing
+> at the GitHub URL). Forgejo 15 has no REST API for mirrors, so this has
+> to be configured once in the web UI; afterwards `git push forgejo` alone
+> keeps GitHub in sync.
 
 ## Development
 
